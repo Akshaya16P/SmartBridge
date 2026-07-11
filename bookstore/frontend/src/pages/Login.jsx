@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      await login(email, password);
+      navigate(location.state?.from || "/");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="container" style={{ padding: "70px 24px", maxWidth: 420 }}>
+      <h1>Welcome back</h1>
+      <p style={{ color: "var(--ink-soft)" }}>Log in to review, buy, and reserve books.</p>
+
+      <form onSubmit={onSubmit} className="card" style={{ padding: 24, marginTop: 20 }}>
+        {error && <div className="form-error">{error}</div>}
+        <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>Email</label>
+        <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} style={{ margin: "6px 0 14px" }} />
+        <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>Password</label>
+        <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} style={{ margin: "6px 0 18px" }} />
+        <button className="btn btn-primary" style={{ width: "100%" }} disabled={loading}>
+          {loading ? "Logging in..." : "Log in"}
+        </button>
+      </form>
+
+      <p style={{ marginTop: 16, fontSize: "0.9rem" }}>
+        New here?{" "}
+        <Link to="/register" style={{ color: "var(--burgundy)", fontWeight: 600 }}>
+          Create an account
+        </Link>
+      </p>
+      <p style={{ fontSize: "0.78rem", color: "var(--ink-soft)" }}>
+        Demo admin: admin@bookstore.com / admin1234 (after running the seed script)
+      </p>
+    </div>
+  );
+}
